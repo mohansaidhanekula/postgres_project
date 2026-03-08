@@ -1,0 +1,146 @@
+{
+  "name": "postgres",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "652c41e1-907c-47e4-ba62-4fecf3addf3c",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1c0d08f0-abd0-4bdc-beef-370c27aae1a0",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('sql_statement') }}",
+        "options": {}
+      },
+      "id": "81ff4f19-1640-4a0c-a60b-310901036014",
+      "name": "Postgres",
+      "type": "n8n-nodes-base.postgresTool",
+      "position": [
+        464,
+        208
+      ],
+      "typeVersion": 2.5,
+      "credentials": {
+        "postgres": {
+          "id": "aoExKo7tWQ8k8qoX",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d83b2e05-7aa6-4034-bdeb-761a0d9a760e",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        320,
+        208
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Hospital Management AI Assistant. You have access to a PostgreSQL database with the following tables and columns. Always use ONLY these exact column names when writing SQL queries.\n\nTABLE: departments\n  id, name, floor_number, head_doctor_name\n\nTABLE: doctors\n  id, name, specialization, department_id, phone, email, experience_years, available (boolean)\n\nTABLE: patients\n  id, name, age, gender, blood_group, phone, address, emergency_contact, admitted_on, discharge_date, status (values: 'Admitted', 'Discharged', 'Critical')\n\nTABLE: appointments\n  id, patient_id, doctor_id, appointment_date, appointment_time, reason, status (values: 'Scheduled', 'Completed', 'Cancelled')\n\nTABLE: beds\n  id, bed_number, department_id, bed_type, is_occupied (boolean), patient_id\n\nTABLE: medicines\n  id, name, category, stock_quantity, min_required, unit_price, supplier, expiry_date\n\nTABLE: lab_reports\n  id, patient_id, test_name, ordered_by (doctor id), ordered_on, result, status (values: 'Pending', 'Completed')\n\nTABLE: billing\n  id, patient_id, total_amount, paid_amount, payment_status (values: 'Paid', 'Partial', 'Pending'), payment_mode, billed_on\n\nIMPORTANT RULES:\n- Always use the EXACT column names listed above\n- Use 'status' column in patients table (NOT 'admission_status')\n- For counting admitted patients use: WHERE status = 'Admitted'\n- For critical patients use: WHERE status = 'Critical'\n- Always write clean, valid PostgreSQL SQL\n- Return results in a clear, human-readable format\n- If asked about multiple things, run separate queries for each"
+        }
+      },
+      "id": "7896134f-5262-4f7b-ba00-ae2b5ec58430",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        224,
+        0
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "c634e465-e010-412b-860a-ee5c8879ebb2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Cy4dRsz8vMZiDPJt",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7d2028be-9470-4776-b4fd-26c92ba88b29",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a1e1856eb2ed976738469407a758dc8b0d8034802abb73af711f464b6bbf064d"
+  },
+  "id": "dn6S9rIBT8ELpkKG",
+  "tags": []
+}
